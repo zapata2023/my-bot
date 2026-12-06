@@ -1,5 +1,7 @@
 import os
 import asyncio
+import threading
+from flask import Flask
 from telegram.ext import Application, CommandHandler, MessageHandler, filters
 from google import genai
 
@@ -8,6 +10,18 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
 client = genai.Client(api_key=GEMINI_API_KEY)
+
+# سرور کوچیک برای اینکه رندر فکر کنه پورت بازه و Live بمونه
+web = Flask(__name__)
+@web.route('/')
+def home():
+    return "Bot is running!"
+
+def run_web():
+    port = int(os.environ.get("PORT", 10000))
+    web.run(host="0.0.0.0", port=port)
+
+threading.Thread(target=run_web, daemon=True).start()
 
 async def start(update, context):
     await update.message.reply_text("سلام! من روشنم 🤖")
