@@ -9,6 +9,9 @@ from google import genai
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
+# فقط این آیدی اجازه استفاده داره
+ALLOWED_USER_ID = 116430854
+
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 # سرور کوچیک برای اینکه رندر فکر کنه پورت بازه و Live بمونه
@@ -24,9 +27,15 @@ def run_web():
 threading.Thread(target=run_web, daemon=True).start()
 
 async def start(update, context):
+    if update.effective_user.id != ALLOWED_USER_ID:
+        await update.message.reply_text("⛔ شما دسترسی به این ربات ندارید.")
+        return
     await update.message.reply_text("سلام! من روشنم 🤖")
 
 async def chat(update, context):
+    if update.effective_user.id != ALLOWED_USER_ID:
+        await update.message.reply_text("⛔ شما دسترسی به این ربات ندارید.")
+        return
     try:
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
