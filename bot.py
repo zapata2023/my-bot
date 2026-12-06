@@ -1,0 +1,30 @@
+import os
+import asyncio
+from telegram.ext import Application, CommandHandler, MessageHandler, filters
+from google import genai
+
+# توکن ها از تنظیمات سرور خونده میشن، دیگه داخل فایل نیستن
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+
+client = genai.Client(api_key=GEMINI_API_KEY)
+
+async def start(update, context):
+    await update.message.reply_text("سلام! من روشنم 🤖")
+
+async def chat(update, context):
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=update.message.text
+        )
+        await update.message.reply_text(response.text)
+    except Exception as e:
+        print(e)
+        await update.message.reply_text("یه لحظه صبر کن، یه مشکلی پیش اومد...")
+
+app = Application.builder().token(TELEGRAM_TOKEN).build()
+app.add_handler(CommandHandler("start", start))
+app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, chat))
+print("Bot is running...")
+app.run_polling()
